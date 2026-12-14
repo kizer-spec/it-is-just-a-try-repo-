@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>My Profile</title>
+	<style>
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			min-height: 100vh;
+			padding: 48px 20px;
+			color: #202334;
+			background: #f4f5fb;
+			font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+		}
+		main {
+			width: min(100%, 760px);
+			margin: 0 auto;
+			padding: 36px;
+			background: #fff;
+			border: 1px solid #e8e9f0;
+			border-radius: 20px;
+			box-shadow: 0 16px 48px #29304a12;
+		}
+		h1 { margin: 0; font-size: 1.8rem; letter-spacing: -0.04em; }
+		.intro { margin: 6px 0 28px; color: #74798c; }
+		.profile-preview {
+			display: flex;
+			align-items: center;
+			gap: 18px;
+			margin-bottom: 30px;
+			padding: 20px;
+			background: #f7f7fc;
+			border-radius: 14px;
+		}
+		.avatar {
+			display: grid;
+			width: 76px;
+			height: 76px;
+			flex: 0 0 76px;
+			place-items: center;
+			overflow: hidden;
+			color: #fff;
+			background: linear-gradient(135deg, #7a70f5, #b37cf4);
+			border-radius: 50%;
+			font-size: 1.6rem;
+			font-weight: 700;
+		}
+		.avatar img { width: 100%; height: 100%; object-fit: cover; }
+		.preview-name { margin: 0; font-size: 1.2rem; }
+		.preview-username { margin: 3px 0 0; color: #74798c; }
+		form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+		.field { display: grid; gap: 7px; }
+		.field.full { grid-column: 1 / -1; }
+		label { color: #373b4d; font-size: .9rem; font-weight: 650; }
+		input, textarea {
+			width: 100%;
+			padding: 12px 13px;
+			color: #202334;
+			background: #fff;
+			border: 1px solid #dfe1ea;
+			border-radius: 9px;
+			font: inherit;
+			outline: none;
+			transition: border-color .15s, box-shadow .15s;
+		}
+		input:focus, textarea:focus { border-color: #796ef0; box-shadow: 0 0 0 3px #796ef01a; }
+		textarea { min-height: 96px; resize: vertical; }
+		.hint { margin: 0; color: #85899a; font-size: .8rem; }
+		.actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+		button {
+			padding: 11px 18px;
+			border: 0;
+			border-radius: 9px;
+			font: inherit;
+			font-weight: 650;
+			cursor: pointer;
+		}
+		.reset { color: #565b6e; background: #f0f1f6; }
+		.save { color: #fff; background: #7167e8; }
+		button:hover { filter: brightness(.96); }
+		#status { grid-column: 1 / -1; min-height: 1.2em; margin: -8px 0 0; color: #34815b; text-align: right; font-size: .88rem; }
+		@media (max-width: 560px) {
+			body { padding: 20px 12px; }
+			main { padding: 24px 18px; }
+			form { grid-template-columns: 1fr; }
+			.field.full, .actions, #status { grid-column: 1; }
+		}
+	</style>
+</head>
+<body>
+	<main>
+		<h1>Your profile</h1>
+		<p class="intro">Add a few details so people can get to know you.</p>
+
+		<section class="profile-preview" aria-label="Profile preview">
+			<div class="avatar" id="avatar" aria-label="Profile picture">Y</div>
+			<div>
+				<h2 class="preview-name" id="previewName">Your name</h2>
+				<p class="preview-username" id="previewUsername">@username</p>
+			</div>
+		</section>
+
+		<form id="profileForm">
+			<div class="field">
+				<label for="name">Name</label>
+				<input id="name" name="name" type="text" placeholder="Your name" autocomplete="name" />
+			</div>
+			<div class="field">
+				<label for="username">Username</label>
+				<input id="username" name="username" type="text" placeholder="username" autocomplete="username" />
+			</div>
+			<div class="field full">
+				<label for="picture">Profile picture URL</label>
+				<input id="picture" name="picture" type="url" placeholder="https://example.com/photo.jpg" />
+				<p class="hint">Paste an image link to preview your profile picture.</p>
+			</div>
+			<div class="field full">
+				<label for="bio">About me</label>
+				<textarea id="bio" name="bio" placeholder="A little about yourself..."></textarea>
+			</div>
+			<div class="field">
+				<label for="location">Location</label>
+				<input id="location" name="location" type="text" placeholder="City, country" autocomplete="address-level2" />
+			</div>
+			<div class="field">
+				<label for="website">Website</label>
+				<input id="website" name="website" type="url" placeholder="https://your-site.com" />
+			</div>
+			<div class="actions">
+				<button class="reset" type="reset">Clear</button>
+				<button class="save" type="submit">Save profile</button>
+			</div>
+			<p id="status" role="status" aria-live="polite"></p>
+		</form>
+	</main>
+	<script>
+		const form = document.getElementById('profileForm');
+		const fields = ['name', 'username', 'picture', 'bio', 'location', 'website'];
+		const status = document.getElementById('status');
+
+		function updatePreview() {
+			const name = form.elements.name.value.trim();
+			const username = form.elements.username.value.trim().replace(/^@/, '');
+			const picture = form.elements.picture.value.trim();
+			document.getElementById('previewName').textContent = name || 'Your name';
+			document.getElementById('previewUsername').textContent = username ? `@${username}` : '@username';
+			const avatar = document.getElementById('avatar');
+			avatar.replaceChildren();
+			if (picture) {
+				const image = document.createElement('img');
+				image.src = picture;
+				image.alt = 'Profile picture';
+				image.onerror = () => { avatar.textContent = (name || 'Y').charAt(0).toUpperCase(); };
+				avatar.appendChild(image);
+			} else {
+				avatar.textContent = (name || 'Y').charAt(0).toUpperCase();
+			}
+		}
+
+		try {
+			const saved = JSON.parse(localStorage.getItem('profileDetails') || '{}');
+			fields.forEach((field) => { if (typeof saved[field] === 'string') form.elements[field].value = saved[field]; });
+		} catch (_) { /* Keep the form usable if storage is unavailable or invalid. */ }
+		updatePreview();
+		form.addEventListener('input', () => { updatePreview(); status.textContent = ''; });
+		form.addEventListener('reset', () => {
+			setTimeout(() => { updatePreview(); status.textContent = ''; }, 0);
+			localStorage.removeItem('profileDetails');
+		});
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			const profile = Object.fromEntries(fields.map((field) => [field, form.elements[field].value.trim()]));
+			try {
+				localStorage.setItem('profileDetails', JSON.stringify(profile));
+				status.textContent = 'Profile saved on this device.';
+			} catch (_) {
+				status.textContent = 'Could not save your profile in this browser.';
+			}
+		});
+	</script>
+</body>
+</html>
